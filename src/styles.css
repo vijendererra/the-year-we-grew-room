@@ -15,3 +15,59 @@ button,input,textarea{font:inherit}button{cursor:pointer}.wrap{width:min(1120px,
 @media print{.review-hero .botanical{width:140px}}
 .moment-reveal{margin-top:16px}.moment-reveal summary{display:inline-flex;align-items:center;gap:9px;list-style:none;cursor:pointer;border:1px solid currentColor;border-radius:4px;padding:9px 12px;font-size:13px;font-weight:700}.moment-reveal summary::-webkit-details-marker{display:none}.moment-reveal summary:after{content:'＋';font-weight:400}.moment-reveal[open] summary:after{content:'−'}.moment-reveal summary:focus-visible,.reveal-editor summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}.moment-reveal p{margin:10px 0 0;font:italic 17px/1.45 var(--display);opacity:1}.reveal-editor{margin-top:12px}.reveal-editor summary{cursor:pointer;font-size:12px;color:var(--muted);margin-bottom:8px}.reveal-editor .memory-label{margin-top:10px}
 @media print{.moment-reveal::details-content{content-visibility:visible!important}.moment-reveal summary:after{display:none}}
+
+/* Illustrated review */
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.review-hero:has(.garden-scene){display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);grid-template-rows:auto auto auto auto;column-gap:clamp(26px,5vw,72px);align-content:center;align-items:start;padding:clamp(38px,6vw,76px) 0 clamp(38px,5vw,64px)}
+.review-hero:has(.garden-scene)>:not(.garden-scene){grid-column:1}
+.review-hero:has(.garden-scene) .review-title{font-size:clamp(54px,6.8vw,94px);line-height:.94;margin:18px 0 24px;max-width:650px}
+.review-hero:has(.garden-scene) .review-subtitle{font-size:clamp(19px,2vw,24px);line-height:1.45}
+.review-hero:has(.garden-scene) .review-byline{margin-top:24px;font-size:12px;line-height:1.5}
+.garden-scene{grid-column:2;grid-row:1 / 5;align-self:center;margin:0;min-width:0;background:#e9e8d2;border:1px solid #aab18c;border-radius:8px;overflow:hidden;color:#34473b}
+.garden-scene svg{display:block;width:100%;height:auto}
+.garden-scene figcaption{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #b9bd9d;padding:11px 15px;font:700 10px/1.4 var(--body);letter-spacing:.13em;text-transform:uppercase}
+.moments-head{padding:clamp(28px,4vw,48px) 0 8px;gap:12px}
+.moments-head h2{font-size:clamp(30px,4vw,46px);letter-spacing:-.04em}
+.interaction-cue{font:17px/1.5 var(--body);font-style:normal;color:var(--ink);margin:0 0 22px}
+.moment-grid{gap:clamp(14px,2vw,24px)}
+.moment-card{padding:0;min-height:0;display:flex;flex-direction:column;border-radius:8px}
+.moment-card:has(.moment-art){background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.moment-card:has(.moment-art) .moment-meta{opacity:1}
+.moment-art{margin:0;background:#e6e7ce;border-bottom:1px solid #c3c9a7;overflow:hidden;color:#34473b}
+.moment-art svg{display:block;width:100%;height:clamp(120px,16vw,200px)}
+.art-1,.art-5{background:#e9dac0}
+.art-2,.art-4{background:#dce5c9}
+.art-3,.art-6{background:#dce3d4}
+.moment-content{display:flex;flex-direction:column;align-items:flex-start;flex:1;padding:clamp(19px,2.4vw,30px);width:100%}
+.moment-meta{width:100%;font-size:12px;letter-spacing:.12em;line-height:1.4}
+.moment-num{font-size:18px}
+.moment-card h3{font-size:clamp(27px,3.1vw,42px);line-height:1.08;margin:17px 0 10px}
+.moment-card p{font-size:16px;line-height:1.6;opacity:1;margin:0 0 16px}
+.moment-reveal{margin:0 0 16px;width:100%}
+.moment-reveal summary{min-height:44px;font-size:14px;padding:10px 14px}
+.moment-reveal p{font:italic 18px/1.5 var(--display);margin:10px 0 0}
+.moment-pick{min-height:44px;font-size:13px;font-weight:700;letter-spacing:0;padding:10px 16px;margin-top:auto}
+.interaction-status{font-size:14px;line-height:1.5;margin:18px 0 24px}
+button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.closing-card{border-radius:8px;min-height:0}
+@media(max-width:760px){
+  .review-hero:has(.garden-scene){grid-template-columns:1fr;grid-template-rows:auto;gap:0;padding:34px 0}
+  .review-hero:has(.garden-scene)>:not(.garden-scene){grid-column:1}
+  .review-hero:has(.garden-scene) .review-title{font-size:clamp(48px,11vw,76px)}
+  .garden-scene{grid-column:1;grid-row:auto;margin-top:22px;max-width:520px;width:100%}
+  .moment-grid,.closing-grid{grid-template-columns:1fr}
+  .moment-art svg{height:155px}
+  .moments-head{align-items:flex-start;flex-direction:column}
+  .review-toolbar{flex-direction:column;align-items:flex-start;gap:12px}
+  .toolbar-actions button{min-height:40px;font-size:12px}
+  .interaction-cue{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media print{
+  .review-hero:has(.garden-scene){display:block;padding:25px 0}
+  .garden-scene{width:220px;margin:12px 0}
+  .moment-art svg{height:90px}
+  .moment-content{padding:12px}
+  .moment-card h3{margin:8px 0;font-size:24px}
+  .moment-card p{font-size:12px;margin:0}
+}

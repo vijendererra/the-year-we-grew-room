@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { GardenScene, MomentArt } from './GardenArt.jsx';
+import reviewStyles from './styles.css?raw';
 
 const STORAGE_KEY = 'keepsake2026';
 const THEMES = [
@@ -101,6 +103,7 @@ export function Review({ story, reviewRef, onEdit, onPrint, onDownload, publicVi
   const [selectedMoment, setSelectedMoment] = useState(-1);
   const moments = story.moments.filter((moment) => moment.title.trim());
   const name = story.person || 'Mara';
+  const isGardenStory = story.headline === FEATURED_STORY.headline && name === FEATURED_STORY.person;
   return (
     <main id="review" ref={reviewRef}>
       {!publicView && (
@@ -118,17 +121,21 @@ export function Review({ story, reviewRef, onEdit, onPrint, onDownload, publicVi
         <h1 className="review-title">{story.headline || 'A year in little moments'}</h1>
         <p className="review-subtitle">{story.opening || 'A few days I want to keep close.'}</p>
         <div className="review-byline">A fictional story &nbsp;·&nbsp; {moments.length} moments with {name}</div>
-        <GardenStudy />
+        {isGardenStory ? <GardenScene /> : <GardenStudy />}
       </section>
       <section>
         <div className="moments-head">
-          <h2>The parts I want to remember</h2>
+          <h2>Moments from the year</h2>
           <span className="step">A collection / 01–0{moments.length}</span>
         </div>
-        <p className="interaction-cue">Pick the moment you’d relive.</p>
+        <p className="interaction-cue">Explore the notes, then choose the moment you’d relive.</p>
         <div className="moment-grid">
           {moments.map((moment, index) => (
             <article className="moment-card" key={`${moment.title}-${index}`}>
+              {isGardenStory && FEATURED_STORY.moments.some((item) => item.title === moment.title) && (
+                <MomentArt index={FEATURED_STORY.moments.findIndex((item) => item.title === moment.title)} />
+              )}
+              <div className="moment-content">
               <div className="moment-meta">
                 <span>{moment.when || 'Somewhere in 2026'}</span>
                 <span className="moment-num">0{index + 1}</span>
@@ -151,6 +158,7 @@ export function Review({ story, reviewRef, onEdit, onPrint, onDownload, publicVi
                 <span className="pick-default">I’d relive this ↗</span>
                 <span className="pick-selected">Chosen moment ✓</span>
               </button>
+              </div>
             </article>
           ))}
         </div>
@@ -160,14 +168,14 @@ export function Review({ story, reviewRef, onEdit, onPrint, onDownload, publicVi
       </section>
       {(story.lesson || story.next) && (
         <section className="closing-grid">
-          {story.lesson && <article className="closing-card"><div className="eyebrow">Something I learned</div><p>{story.lesson}</p></article>}
-          {story.next && <article className="closing-card"><div className="eyebrow">What I’m carrying forward</div><p>{story.next}</p></article>}
+          {story.lesson && <article className="closing-card"><div className="eyebrow">A lesson from the year</div><p>{story.lesson}</p></article>}
+          {story.next && <article className="closing-card"><div className="eyebrow">Into the next year</div><p>{story.next}</p></article>}
         </section>
       )}
       <section className="final-note">
         <div className="mark" aria-hidden="true">✳</div>
-        <p>Here’s to making room for what comes next.</p>
-        <small>End of 2026 · Save a few seeds for spring</small>
+        <p>{isGardenStory ? 'Here’s to making room for what comes next.' : 'Here’s to what comes next.'}</p>
+        <small>{isGardenStory ? 'End of 2026 · Save a few seeds for spring' : 'End of 2026'}</small>
       </section>
     </main>
   );
@@ -180,16 +188,7 @@ function makeDownload(story, reviewElement) {
   markup.querySelectorAll('.moment-pick').forEach((button) => button.setAttribute('aria-pressed', 'false'));
   const status = markup.querySelector('#momentStatus');
   if (status) status.textContent = 'Choose one to mark your moment.';
-  const styles = `
-    :root{--paper:#f2eee5;--ink:#26372c;--muted:#73776b;--accent:#cfda9b;--line:#d4d6c7;--card:#fcfaf3;--display:Georgia,'Times New Roman',serif;--body:Arial,Helvetica,sans-serif}
-    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body)}body[data-theme="night"]{--paper:#1c211f;--ink:#f0ede3;--muted:#a7ada4;--accent:#c6d47b;--line:#444b44;--card:#252c29}body[data-theme="blue"]{--paper:#e6edf1;--ink:#17242d;--muted:#667580;--accent:#a9d5ea;--line:#c6d2d8;--card:#f5f8f8}
-    .wrap{width:min(1120px,calc(100% - 44px));margin:auto}.mast,.footer{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:1px solid var(--line);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.footer{border-top:1px solid var(--line);border-bottom:0;margin-top:40px}.brand{color:var(--ink)}.brand-mark{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--accent);border:1px solid var(--ink);vertical-align:middle;margin-right:8px}#review{display:block!important;padding-bottom:60px}.review-hero{padding:86px 0 70px;position:relative;border-bottom:1px solid var(--line);overflow:hidden}.review-hero:after{content:'26';position:absolute;right:3%;top:0;font:clamp(180px,33vw,410px)/.9 Georgia,serif;letter-spacing:-.1em;color:var(--accent);opacity:.65}.review-hero>*{position:relative;z-index:1}.eyebrow,.step{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}.review-title{font:clamp(55px,9vw,115px)/.9 Georgia,serif;letter-spacing:-.07em;font-weight:400;margin:20px 0 30px;max-width:800px}.review-subtitle{font:22px/1.4 Georgia,serif;max-width:520px;margin:0}.review-byline{margin-top:30px;text-transform:uppercase;letter-spacing:.14em;font-size:10px;color:var(--muted)}.moments-head{display:flex;align-items:baseline;justify-content:space-between;padding:30px 0 16px}.moments-head h2{font:32px Georgia,serif;font-weight:400;margin:0}.moment-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.moment-card{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:22px;min-height:220px;position:relative;overflow:hidden}.moment-card:nth-child(3n+1){background:var(--accent);color:#20251d;border-color:transparent}.moment-meta{display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.moment-num{font:italic 17px Georgia,serif}.moment-card h3{font:clamp(25px,3vw,38px)/1.03 Georgia,serif;font-weight:400;letter-spacing:-.035em;margin:40px 0 12px}.moment-card p{font:14px/1.65 Arial,sans-serif;max-width:460px;margin:0;opacity:.8}.closing-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.closing-card{border:1px solid var(--line);padding:24px;background:var(--card);border-radius:5px;min-height:140px}.closing-card p{font:25px/1.28 Georgia,serif;margin:17px 0 0}.final-note{padding:58px 0 16px;text-align:center}.mark{margin:auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--ink);font-size:20px}.final-note p{font:italic 23px Georgia,serif;margin:18px 0 8px}.final-note small{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
-    .interaction-cue{font:italic 15px Georgia,serif;color:var(--muted);margin:0 0 15px}.moment-pick{margin-top:20px;border:1px solid currentColor;border-radius:99px;background:transparent;color:inherit;padding:8px 12px;font-size:10px;letter-spacing:.04em;cursor:pointer}.moment-pick:focus-visible{outline:3px solid var(--ink);outline-offset:3px}.pick-selected{display:none}.moment-pick[aria-pressed="true"]{background:var(--ink);color:var(--paper)}.moment-pick[aria-pressed="true"] .pick-default{display:none}.moment-pick[aria-pressed="true"] .pick-selected{display:inline}.interaction-status{font-size:12px;color:var(--muted);min-height:18px;margin:14px 0 0}
-    @media(max-width:700px){.wrap{width:calc(100% - 28px)}.review-hero{padding:65px 0 52px}.review-title{font-size:clamp(54px,17vw,88px)}.review-subtitle{font-size:19px}.moment-grid,.closing-grid{grid-template-columns:1fr}.moment-card{min-height:180px}.moment-card h3{margin-top:28px}.mast-note{display:none}}@media print{.mast,.footer,.review-toolbar,.moment-pick,.interaction-cue,.interaction-status{display:none!important}.wrap{width:100%}.review-hero{padding:35px 0 30px;break-inside:avoid}.review-title{font-size:70px}.moment-card,.closing-card{break-inside:avoid}.moment-card{padding:16px;min-height:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-    .review-hero:after{display:none}.review-hero .botanical{position:absolute;right:2%;top:50%;width:clamp(150px,21vw,265px);transform:translateY(-50%) rotate(3deg);z-index:0;color:var(--ink);opacity:.72;text-align:center;pointer-events:none}.botanical svg{display:block;width:100%;height:auto}.botanical span{display:block;font-size:9px;letter-spacing:.18em;text-transform:uppercase;margin-top:5px}
-    .moment-reveal{margin-top:16px}.moment-reveal summary{display:inline-flex;align-items:center;gap:9px;list-style:none;cursor:pointer;border:1px solid currentColor;border-radius:4px;padding:9px 12px;font-size:13px;font-weight:700}.moment-reveal summary::-webkit-details-marker{display:none}.moment-reveal summary:after{content:'＋';font-weight:400}.moment-reveal[open] summary:after{content:'−'}.moment-reveal summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}.moment-reveal p{margin:10px 0 0;font:italic 17px/1.45 Georgia,serif;opacity:1}
-    @media(min-width:701px){.review-hero{padding-right:clamp(190px,26%,300px)}}@media(max-width:700px){.review-hero .botanical{position:relative;top:auto;right:auto;transform:none;width:105px;margin:22px 0 0 auto}}@media print{.review-hero .botanical{width:140px}}
-  `;
+  const styles = reviewStyles;
   const interaction = `<script>(()=>{const buttons=[...document.querySelectorAll('.moment-pick')];const status=document.getElementById('momentStatus');buttons.forEach(button=>button.addEventListener('click',()=>{const wasPicked=button.getAttribute('aria-pressed')==='true';buttons.forEach(item=>item.setAttribute('aria-pressed','false'));if(!wasPicked){button.setAttribute('aria-pressed','true');status.textContent='You’d relive “'+button.dataset.momentTitle+'.”'}else{status.textContent='Choose one to mark your moment.'}}))})();</script>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(story.headline || 'The year we grew room')}</title><style>${styles}</style></head><body data-theme="${escapeHtml(story.theme)}"><div class="wrap"><header class="mast"><span class="brand"><span class="brand-mark"></span>Keepsake / Annual edition</span><span class="mast-note">A small garden story</span><span>2026 · No. 01</span></header>${markup.outerHTML}<footer class="footer"><span>Keepsake · 2026</span><span>An imagined year with ${escapeHtml(story.person || 'Mara')}</span></footer></div>${interaction}</body></html>`;
 }
